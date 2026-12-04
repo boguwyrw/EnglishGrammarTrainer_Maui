@@ -1,14 +1,215 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<ContentPage 
+<ContentPage
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+    xmlns:vm="clr-namespace:EnglishGrammarTrainer.ViewModels"
+    xmlns:models="clr-namespace:EnglishGrammarTrainer.Models"
     x:Class="EnglishGrammarTrainer.Views.PastSimplePage"
-    Title="PastSimplePage">
-    
-    <VerticalStackLayout>
-        <Label 
-            Text="Past Simple"
-            VerticalOptions="Center" 
-            HorizontalOptions="Center" />
-    </VerticalStackLayout>
+    x:DataType="vm:GrammarTheoryViewModel"
+    Title="Past Simple"
+    BackgroundColor="#F8FAFC">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="24" Spacing="16">
+
+            <Label
+                Text="A1–A2"
+                FontSize="14"
+                TextColor="#64748B"
+                HorizontalOptions="End" />
+
+            <Image
+                Source="past_simple.png"
+                WidthRequest="64"
+                HeightRequest="64" />
+
+            <Label
+                Text="Past Simple"
+                FontSize="28"
+                FontAttributes="Bold"
+                TextColor="#16865C"
+                HorizontalTextAlignment="Center" />
+
+            <Label
+                Text="Grammar theory"
+                FontSize="14"
+                TextColor="#64748B"
+                HorizontalTextAlignment="Center" />
+
+            <!-- Dynamiczne sekcje teoretyczne -->
+
+            <VerticalStackLayout
+                Spacing="12"
+                BindableLayout.ItemsSource="{Binding Sections}">
+
+                <BindableLayout.ItemTemplate>
+
+                    <DataTemplate x:DataType="models:GrammarSection">
+
+                        <Border
+                            BackgroundColor="White"
+                            Stroke="#E2E8F0"
+                            StrokeShape="RoundRectangle 16"
+                            Padding="16">
+
+                            <toolkit:Expander
+                                x:Name="SectionExpander"
+                                IsExpanded="False">
+
+                                <toolkit:Expander.Header>
+
+                                    <Grid ColumnDefinitions="*,Auto">
+
+                                        <VerticalStackLayout Spacing="4">
+
+                                            <Label
+                                                Text="{Binding Title}"
+                                                FontSize="18"
+                                                FontAttributes="Bold"
+                                                TextColor="#243349" />
+
+                                            <Label
+                                                Text="{Binding Subtitle}"
+                                                FontSize="14"
+                                                TextColor="#64748B" />
+
+                                        </VerticalStackLayout>
+
+                                        <Label
+                                            Grid.Column="1"
+                                            Text="⌄"
+                                            FontSize="24"
+                                            TextColor="#16865C"
+                                            VerticalOptions="Center">
+
+                                            <Label.Triggers>
+
+                                                <DataTrigger
+                                                    TargetType="Label"
+                                                    Binding="{Binding IsExpanded,
+                                                        Source={x:Reference SectionExpander},
+                                                        x:DataType=toolkit:Expander}"
+                                                    Value="True">
+
+                                                    <Setter
+                                                        Property="Rotation"
+                                                        Value="180" />
+
+                                                </DataTrigger>
+
+                                            </Label.Triggers>
+
+                                        </Label>
+
+                                    </Grid>
+
+                                </toolkit:Expander.Header>
+
+                                <VerticalStackLayout
+                                    Spacing="12"
+                                    Padding="0,16,0,0">
+
+                                    <!-- Wyjaśnienie -->
+
+                                    <Label
+                                        Text="{Binding Description}"
+                                        FontSize="16"
+                                        TextColor="#243349" />
+
+                                    <!-- Schemat gramatyczny -->
+
+                                    <Border
+                                        BackgroundColor="#D1FAE5"
+                                        StrokeThickness="0"
+                                        StrokeShape="RoundRectangle 8"
+                                        Padding="12">
+
+                                        <Border.Triggers>
+
+                                            <DataTrigger
+                                                TargetType="Border"
+                                                Binding="{Binding Formula}"
+                                                Value="">
+
+                                                <Setter
+                                                    Property="IsVisible"
+                                                    Value="False" />
+
+                                            </DataTrigger>
+
+                                        </Border.Triggers>
+
+                                        <Label
+                                            Text="{Binding Formula}"
+                                            FontAttributes="Bold"
+                                            TextColor="#16865C"
+                                            HorizontalTextAlignment="Center" />
+
+                                    </Border>
+
+                                    <!-- Lista przykładów -->
+
+                                    <VerticalStackLayout
+                                        Spacing="8"
+                                        BindableLayout.ItemsSource="{Binding Examples}">
+
+                                        <BindableLayout.ItemTemplate>
+
+                                            <DataTemplate x:DataType="models:GrammarExample">
+
+                                                <Border
+                                                    BackgroundColor="#ECFDF5"
+                                                    StrokeThickness="0"
+                                                    StrokeShape="RoundRectangle 8"
+                                                    Padding="12">
+
+                                                    <VerticalStackLayout Spacing="4">
+
+                                                        <Label
+                                                            Text="{Binding English}"
+                                                            FontAttributes="Bold"
+                                                            TextColor="#16865C" />
+
+                                                        <Label
+                                                            Text="{Binding Polish}"
+                                                            TextColor="#64748B" />
+
+                                                    </VerticalStackLayout>
+
+                                                </Border>
+
+                                            </DataTemplate>
+
+                                        </BindableLayout.ItemTemplate>
+
+                                    </VerticalStackLayout>
+
+                                </VerticalStackLayout>
+
+                            </toolkit:Expander>
+
+                        </Border>
+
+                    </DataTemplate>
+
+                </BindableLayout.ItemTemplate>
+
+            </VerticalStackLayout>
+
+            <Button
+                Text="Start practice"
+                BackgroundColor="#16865C"
+                TextColor="White"
+                FontSize="18"
+                FontAttributes="Bold"
+                CornerRadius="12"
+                HeightRequest="52"
+                Margin="0,16,0,0"
+                HorizontalOptions="Fill"
+                IsEnabled="False" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+
 </ContentPage>
