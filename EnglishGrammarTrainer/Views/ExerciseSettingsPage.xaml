@@ -451,14 +451,14 @@
             <!-- Start practice -->
 
             <Button Text="Start practice"
-                    BackgroundColor="{Binding AccentColor}"
-                    TextColor="White"
-                    FontSize="18"
-                    FontAttributes="Bold"
-                    CornerRadius="12"
-                    HeightRequest="54"
-                    Margin="0,8,0,0"
-                    IsEnabled="False"/>
+                BackgroundColor="{Binding AccentColor}"
+                TextColor="White"
+                FontSize="18"
+                FontAttributes="Bold"
+                CornerRadius="12"
+                HeightRequest="54"
+                Margin="0,8,0,0"
+                Command="{Binding StartPracticeCommand}"/>
 
         </VerticalStackLayout>
 

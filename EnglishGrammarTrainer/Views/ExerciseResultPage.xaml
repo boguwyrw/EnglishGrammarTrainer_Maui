@@ -1,0 +1,252 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:EnglishGrammarTrainer.ViewModels"
+    x:Class="EnglishGrammarTrainer.Views.ExerciseResultPage"
+    x:DataType="vm:ExerciseResultViewModel"
+    Title="Practice results"
+    BackgroundColor="#F8FAFC">
+
+    <ContentPage.Resources>
+
+        <Style x:Key="ResultButtonStyle"
+               TargetType="Button">
+            <Setter Property="FontSize" Value="17"/>
+            <Setter Property="FontAttributes" Value="Bold"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="HeightRequest" Value="54"/>
+        </Style>
+
+    </ContentPage.Resources>
+
+    <ScrollView>
+
+        <VerticalStackLayout Padding="24"
+                             Spacing="16">
+
+            <!-- Header -->
+
+            <VerticalStackLayout
+                HorizontalOptions="Center"
+                Spacing="8">
+
+                <Label Text="🏆"
+                       FontSize="48"
+                       HorizontalOptions="Center"/>
+
+                <Label Text="Practice completed!"
+                       FontSize="28"
+                       FontAttributes="Bold"
+                       TextColor="{Binding AccentColor}"
+                       HorizontalTextAlignment="Center"/>
+
+                <Label Text="{Binding TenseTitle}"
+                       FontSize="22"
+                       FontAttributes="Bold"
+                       TextColor="#243349"
+                       HorizontalOptions="Center"/>
+
+                <HorizontalStackLayout
+                    HorizontalOptions="Center"
+                    Spacing="6">
+
+                    <Label Text="{Binding ExerciseTypeTitle}"
+                           FontSize="14"
+                           TextColor="#64748B"/>
+
+                    <Label Text="· A1–A2"
+                           FontSize="14"
+                           TextColor="#64748B"/>
+
+                </HorizontalStackLayout>
+
+            </VerticalStackLayout>
+
+            <!-- Result card -->
+
+            <Border BackgroundColor="White"
+                    Stroke="#E2E8F0"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 16"
+                    Padding="24">
+
+                <VerticalStackLayout Spacing="20">
+
+                    <!-- Circular score indicator -->
+
+                    <Grid WidthRequest="180"
+                          HeightRequest="180"
+                          HorizontalOptions="Center">
+
+                        <GraphicsView x:Name="ScoreRing"/>
+
+                        <VerticalStackLayout
+                            VerticalOptions="Center"
+                            HorizontalOptions="Center"
+                            Spacing="2">
+
+                            <Label Text="{Binding ScoreText}"
+                                   FontSize="36"
+                                   FontAttributes="Bold"
+                                   TextColor="#243349"
+                                   HorizontalTextAlignment="Center"/>
+
+                            <Label Text="Your score"
+                                   FontSize="14"
+                                   TextColor="#64748B"
+                                   HorizontalTextAlignment="Center"/>
+
+                        </VerticalStackLayout>
+
+                    </Grid>
+
+                    <!-- Motivation -->
+
+                    <VerticalStackLayout Spacing="6">
+
+                        <Label Text="{Binding MotivationMessage}"
+                               FontSize="22"
+                               FontAttributes="Bold"
+                               TextColor="#243349"
+                               HorizontalTextAlignment="Center"/>
+
+                        <Label Text="{Binding ResultDescription}"
+                               FontSize="14"
+                               TextColor="#64748B"
+                               HorizontalTextAlignment="Center"/>
+
+                    </VerticalStackLayout>
+
+                    <!-- Answer statistics -->
+
+                    <Grid ColumnDefinitions="*,*"
+                          ColumnSpacing="12">
+
+                        <!-- Correct answers -->
+
+                        <Border BackgroundColor="{Binding CorrectBackgroundColor}"
+                                StrokeThickness="0"
+                                StrokeShape="RoundRectangle 12"
+                                Padding="16">
+
+                            <VerticalStackLayout Spacing="8">
+
+                                <Label Text="✓"
+                                       FontSize="28"
+                                       FontAttributes="Bold"
+                                       TextColor="{Binding CorrectColor}"
+                                       HorizontalTextAlignment="Center"/>
+
+                                <Label Text="{Binding CorrectAnswers}"
+                                       FontSize="32"
+                                       FontAttributes="Bold"
+                                       TextColor="{Binding CorrectColor}"
+                                       HorizontalTextAlignment="Center"/>
+
+                                <Label Text="Correct answers"
+                                       FontSize="14"
+                                       FontAttributes="Bold"
+                                       TextColor="{Binding CorrectColor}"
+                                       HorizontalTextAlignment="Center"/>
+
+                            </VerticalStackLayout>
+
+                        </Border>
+
+                        <!-- Incorrect answers -->
+
+                        <Border Grid.Column="1"
+                                BackgroundColor="{Binding IncorrectBackgroundColor}"
+                                StrokeThickness="0"
+                                StrokeShape="RoundRectangle 12"
+                                Padding="16">
+
+                            <VerticalStackLayout Spacing="8">
+
+                                <Label Text="✕"
+                                       FontSize="28"
+                                       FontAttributes="Bold"
+                                       TextColor="{Binding IncorrectColor}"
+                                       HorizontalTextAlignment="Center"/>
+
+                                <Label Text="{Binding IncorrectAnswers}"
+                                       FontSize="32"
+                                       FontAttributes="Bold"
+                                       TextColor="{Binding IncorrectColor}"
+                                       HorizontalTextAlignment="Center"/>
+
+                                <Label Text="Incorrect answers"
+                                       FontSize="14"
+                                       FontAttributes="Bold"
+                                       TextColor="{Binding IncorrectColor}"
+                                       HorizontalTextAlignment="Center"/>
+
+                            </VerticalStackLayout>
+
+                        </Border>
+
+                    </Grid>
+
+                    <!-- Time spent -->
+
+                    <Grid ColumnDefinitions="Auto,*,Auto"
+                          ColumnSpacing="8">
+
+                        <Label Text="◷"
+                               FontSize="22"
+                               TextColor="#64748B"
+                               VerticalOptions="Center"/>
+
+                        <Label Grid.Column="1"
+                               Text="Time spent"
+                               FontSize="15"
+                               TextColor="#64748B"
+                               VerticalOptions="Center"/>
+
+                        <Label Grid.Column="2"
+                               Text="{Binding TimeSpentText}"
+                               FontSize="17"
+                               FontAttributes="Bold"
+                               TextColor="#243349"
+                               VerticalOptions="Center"/>
+
+                    </Grid>
+
+                </VerticalStackLayout>
+
+            </Border>
+
+            <!-- Review answers -->
+
+            <Button Text="Review answers"
+                Style="{StaticResource ResultButtonStyle}"
+                BackgroundColor="{Binding AccentColor}"
+                TextColor="White"
+                Command="{Binding ReviewAnswersCommand}"/>
+
+            <!-- Practice again -->
+
+            <Button Text="Practice again"
+                Style="{StaticResource ResultButtonStyle}"
+                BackgroundColor="White"
+                TextColor="{Binding AccentColor}"
+                BorderColor="{Binding AccentColor}"
+                BorderWidth="1"
+                Command="{Binding PracticeAgainCommand}"/>
+
+            <!-- Back to main menu -->
+
+            <Button Text="Back to main menu"
+                Style="{StaticResource ResultButtonStyle}"
+                BackgroundColor="White"
+                TextColor="#64748B"
+                BorderColor="#E2E8F0"
+                BorderWidth="1"
+                Command="{Binding BackToMainMenuCommand}"/>
+
+        </VerticalStackLayout>
+
+    </ScrollView>
+
+</ContentPage>

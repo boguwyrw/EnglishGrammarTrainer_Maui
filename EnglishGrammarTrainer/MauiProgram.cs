@@ -33,10 +33,16 @@ namespace EnglishGrammarTrainer
 
             builder.Services.AddTransient<GrammarTheoryViewModel>();
             builder.Services.AddTransient<ExerciseSettingsViewModel>();
+            builder.Services.AddTransient<ExerciseViewModel>();
+            builder.Services.AddTransient<ExerciseResultViewModel>();
+            builder.Services.AddTransient<ExerciseReviewViewModel>();
 
             builder.Services.AddTransient<PresentSimplePage>();
             builder.Services.AddTransient<PastSimplePage>();
             builder.Services.AddTransient<ExerciseSettingsPage>();
+            builder.Services.AddTransient<ExercisePage>();
+            builder.Services.AddTransient<ExerciseResultPage>();
+            builder.Services.AddTransient<ExerciseReviewPage>();
 
             return builder.Build();
         }

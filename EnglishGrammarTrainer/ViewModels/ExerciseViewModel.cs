@@ -2,6 +2,7 @@
 using CommunityToolkit.Mvvm.Input;
 using EnglishGrammarTrainer.Models;
 using EnglishGrammarTrainer.Services;
+using EnglishGrammarTrainer.Views;
 using System.Collections.ObjectModel;
 
 namespace EnglishGrammarTrainer.ViewModels;
@@ -238,19 +239,26 @@ public partial class ExerciseViewModel
 
     private bool CanMoveNext()
     {
-        return _sessionService.IsSessionActive
-            && IsAnswerChecked;
+        return IsAnswerChecked &&
+            (_sessionService.IsSessionActive ||
+             SessionResult is not null);
     }
 
     [RelayCommand(CanExecute = nameof(CanMoveNext))]
-    private void NextQuestion()
+    private async Task NextQuestionAsync()
     {
         if (IsLastQuestion)
         {
-            SessionResult =
+            SessionResult ??=
                 _sessionService.CompleteSession();
 
-            NextQuestionCommand.NotifyCanExecuteChanged();
+            await Shell.Current.GoToAsync(
+                nameof(ExerciseResultPage),
+                new ShellNavigationQueryParameters
+                {
+                    ["Result"] = SessionResult
+                });
+
             return;
         }
 

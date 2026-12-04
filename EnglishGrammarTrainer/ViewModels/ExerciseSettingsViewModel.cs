@@ -1,6 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EnglishGrammarTrainer.Models;
+using EnglishGrammarTrainer.Views;
 
 namespace EnglishGrammarTrainer.ViewModels;
 
@@ -71,5 +72,18 @@ public partial class ExerciseSettingsViewModel
             Type = SelectedExerciseType,
             QuestionCount = SelectedQuestionCount
         };
+    }
+
+    [RelayCommand]
+    private async Task StartPracticeAsync()
+    {
+        var settings = CreateSettings();
+
+        await Shell.Current.GoToAsync(
+            nameof(ExercisePage),
+            new ShellNavigationQueryParameters
+            {
+                ["Settings"] = settings
+            });
     }
 }

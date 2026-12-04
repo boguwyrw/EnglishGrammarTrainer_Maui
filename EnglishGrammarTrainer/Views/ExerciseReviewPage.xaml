@@ -1,0 +1,485 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:EnglishGrammarTrainer.ViewModels"
+    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+    x:Class="EnglishGrammarTrainer.Views.ExerciseReviewPage"
+    x:DataType="vm:ExerciseReviewViewModel"
+    x:Name="PageRoot"
+    Title="Review answers"
+    BackgroundColor="#F8FAFC">
+
+    <ContentPage.Resources>
+
+        <Style x:Key="FilterButtonStyle"
+               TargetType="Button">
+            <Setter Property="BackgroundColor" Value="White"/>
+            <Setter Property="TextColor" Value="#64748B"/>
+            <Setter Property="BorderColor" Value="#E2E8F0"/>
+            <Setter Property="BorderWidth" Value="1"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="HeightRequest" Value="44"/>
+            <Setter Property="Padding" Value="4"/>
+        </Style>
+
+    </ContentPage.Resources>
+
+    <ScrollView>
+
+        <VerticalStackLayout Padding="24"
+                             Spacing="16">
+
+            <!-- Header -->
+
+            <VerticalStackLayout
+                HorizontalOptions="Center"
+                Spacing="8">
+
+                <Label Text="☷"
+                       FontSize="48"
+                       TextColor="{Binding AccentColor}"
+                       HorizontalOptions="Center"/>
+
+                <Label Text="Review answers"
+                       FontSize="28"
+                       FontAttributes="Bold"
+                       TextColor="{Binding AccentColor}"
+                       HorizontalOptions="Center"/>
+
+                <Label Text="{Binding TenseTitle}"
+                       FontSize="22"
+                       FontAttributes="Bold"
+                       TextColor="#243349"
+                       HorizontalOptions="Center"/>
+
+                <HorizontalStackLayout
+                    HorizontalOptions="Center"
+                    Spacing="6">
+
+                    <Label Text="{Binding ExerciseTypeTitle}"
+                           FontSize="14"
+                           TextColor="#64748B"/>
+
+                    <Label Text="· A1–A2"
+                           FontSize="14"
+                           TextColor="#64748B"/>
+
+                </HorizontalStackLayout>
+
+            </VerticalStackLayout>
+
+            <!-- Answer statistics -->
+
+            <Grid ColumnDefinitions="*,*"
+                  ColumnSpacing="12">
+
+                <Border
+                    BackgroundColor="{Binding CorrectBackgroundColor}"
+                    StrokeThickness="0"
+                    StrokeShape="RoundRectangle 12"
+                    Padding="16">
+
+                    <VerticalStackLayout Spacing="6">
+
+                        <HorizontalStackLayout
+                            HorizontalOptions="Center"
+                            Spacing="5">
+
+                            <Label Text="{Binding CorrectAnswers}"
+                                   FontSize="28"
+                                   FontAttributes="Bold"
+                                   TextColor="{Binding CorrectColor}"/>
+
+                            <Label Text="/"
+                                   FontSize="28"
+                                   TextColor="{Binding CorrectColor}"/>
+
+                            <Label Text="{Binding TotalQuestions}"
+                                   FontSize="28"
+                                   FontAttributes="Bold"
+                                   TextColor="{Binding CorrectColor}"/>
+
+                        </HorizontalStackLayout>
+
+                        <Label Text="Correct answers"
+                               FontSize="14"
+                               TextColor="{Binding CorrectColor}"
+                               HorizontalTextAlignment="Center"/>
+
+                    </VerticalStackLayout>
+
+                </Border>
+
+                <Border Grid.Column="1"
+                        BackgroundColor="{Binding IncorrectBackgroundColor}"
+                        StrokeThickness="0"
+                        StrokeShape="RoundRectangle 12"
+                        Padding="16">
+
+                    <VerticalStackLayout Spacing="6">
+
+                        <HorizontalStackLayout
+                            HorizontalOptions="Center"
+                            Spacing="5">
+
+                            <Label Text="{Binding IncorrectAnswers}"
+                                   FontSize="28"
+                                   FontAttributes="Bold"
+                                   TextColor="{Binding IncorrectColor}"/>
+
+                            <Label Text="/"
+                                   FontSize="28"
+                                   TextColor="{Binding IncorrectColor}"/>
+
+                            <Label Text="{Binding TotalQuestions}"
+                                   FontSize="28"
+                                   FontAttributes="Bold"
+                                   TextColor="{Binding IncorrectColor}"/>
+
+                        </HorizontalStackLayout>
+
+                        <Label Text="Incorrect answers"
+                               FontSize="14"
+                               TextColor="{Binding IncorrectColor}"
+                               HorizontalTextAlignment="Center"/>
+
+                    </VerticalStackLayout>
+
+                </Border>
+
+            </Grid>
+
+            <!-- Filters -->
+
+            <Grid ColumnDefinitions="*,*,*"
+                  ColumnSpacing="8">
+
+                <Button Text="{Binding AllFilterText}"
+                        Style="{StaticResource FilterButtonStyle}"
+                        Command="{Binding SelectFilterCommand}"
+                        CommandParameter="All">
+
+                    <Button.Triggers>
+
+                        <DataTrigger TargetType="Button"
+                                     Binding="{Binding SelectedFilter}"
+                                     Value="All">
+                            <Setter Property="BackgroundColor"
+                                    Value="{Binding AccentColor}"/>
+                            <Setter Property="TextColor"
+                                    Value="White"/>
+                        </DataTrigger>
+
+                    </Button.Triggers>
+
+                </Button>
+
+                <Button Grid.Column="1"
+                        Text="{Binding CorrectFilterText}"
+                        Style="{StaticResource FilterButtonStyle}"
+                        Command="{Binding SelectFilterCommand}"
+                        CommandParameter="Correct">
+
+                    <Button.Triggers>
+
+                        <DataTrigger TargetType="Button"
+                                     Binding="{Binding SelectedFilter}"
+                                     Value="Correct">
+                            <Setter Property="BackgroundColor"
+                                    Value="{Binding CorrectColor}"/>
+                            <Setter Property="TextColor"
+                                    Value="White"/>
+                        </DataTrigger>
+
+                    </Button.Triggers>
+
+                </Button>
+
+                <Button Grid.Column="2"
+                        Text="{Binding IncorrectFilterText}"
+                        Style="{StaticResource FilterButtonStyle}"
+                        Command="{Binding SelectFilterCommand}"
+                        CommandParameter="Incorrect">
+
+                    <Button.Triggers>
+
+                        <DataTrigger TargetType="Button"
+                                     Binding="{Binding SelectedFilter}"
+                                     Value="Incorrect">
+                            <Setter Property="BackgroundColor"
+                                    Value="{Binding IncorrectColor}"/>
+                            <Setter Property="TextColor"
+                                    Value="White"/>
+                        </DataTrigger>
+
+                    </Button.Triggers>
+
+                </Button>
+
+            </Grid>
+
+            <!-- Empty filter result -->
+
+            <Border IsVisible="{Binding HasNoAnswers}"
+                    BackgroundColor="White"
+                    Stroke="#E2E8F0"
+                    StrokeShape="RoundRectangle 12"
+                    Padding="24">
+
+                <Label Text="No answers to display."
+                       FontSize="16"
+                       TextColor="#64748B"
+                       HorizontalTextAlignment="Center"/>
+
+            </Border>
+
+            <!-- Answer list -->
+
+            <VerticalStackLayout
+                Spacing="12"
+                IsVisible="{Binding HasAnswers}"
+                BindableLayout.ItemsSource="{Binding FilteredAnswers}">
+
+                <BindableLayout.ItemTemplate>
+
+                    <DataTemplate x:DataType="vm:ReviewAnswerItem">
+
+                        <Border BackgroundColor="White"
+                                Stroke="#E2E8F0"
+                                StrokeThickness="1"
+                                StrokeShape="RoundRectangle 12"
+                                Padding="16">
+
+                            <toolkit:Expander
+                                x:Name="AnswerExpander"
+                                IsExpanded="{Binding IsExpanded,
+                                                     Mode=TwoWay}">
+
+                                <!-- Collapsed header -->
+
+                                <toolkit:Expander.Header>
+
+                                    <Grid ColumnDefinitions="32,*,Auto"
+                                          ColumnSpacing="12">
+
+                                        <Label Text="{Binding StatusSymbol}"
+                                               FontSize="26"
+                                               FontAttributes="Bold"
+                                               VerticalOptions="Center"
+                                               TextColor="{Binding
+                                                   Source={x:Reference PageRoot},
+                                                   Path=BindingContext.CorrectColor,
+                                                   x:DataType={x:Null}}">
+
+                                            <Label.Triggers>
+
+                                                <DataTrigger
+                                                    TargetType="Label"
+                                                    Binding="{Binding IsCorrect}"
+                                                    Value="False">
+
+                                                    <Setter
+                                                        Property="TextColor"
+                                                        Value="{Binding
+                                                            Source={x:Reference PageRoot},
+                                                            Path=BindingContext.IncorrectColor,
+                                                            x:DataType={x:Null}}"/>
+
+                                                </DataTrigger>
+
+                                            </Label.Triggers>
+
+                                        </Label>
+
+                                        <VerticalStackLayout
+                                            Grid.Column="1"
+                                            Spacing="6">
+
+                                            <Label Text="{Binding QuestionHeader}"
+                                                   FontSize="12"
+                                                   TextColor="#64748B"/>
+
+                                            <Label Text="{Binding QuestionText}"
+                                                   FontSize="17"
+                                                   FontAttributes="Bold"
+                                                   TextColor="#243349"/>
+
+                                        </VerticalStackLayout>
+
+                                        <Label Grid.Column="2"
+                                               Text="⌄"
+                                               FontSize="24"
+                                               VerticalOptions="Center"
+                                               TextColor="{Binding
+                                                   Source={x:Reference PageRoot},
+                                                   Path=BindingContext.AccentColor,
+                                                   x:DataType={x:Null}}">
+
+                                            <Label.Triggers>
+
+                                                <DataTrigger
+                                                    TargetType="Label"
+                                                    Binding="{Binding IsExpanded}"
+                                                    Value="True">
+                                                    <Setter Property="Rotation"
+                                                            Value="180"/>
+                                                </DataTrigger>
+
+                                            </Label.Triggers>
+
+                                        </Label>
+
+                                    </Grid>
+
+                                </toolkit:Expander.Header>
+
+                                <!-- Expanded content -->
+
+                                <VerticalStackLayout
+                                    Spacing="12"
+                                    Padding="0,16,0,0">
+
+                                    <BoxView HeightRequest="1"
+                                             Color="#E2E8F0"/>
+
+                                    <Label Text="{Binding Instruction}"
+                                           FontSize="14"
+                                           TextColor="#64748B"/>
+
+                                    <!-- User answer -->
+
+                                    <Border
+                                        BackgroundColor="{Binding
+                                            Source={x:Reference PageRoot},
+                                            Path=BindingContext.CorrectBackgroundColor,
+                                            x:DataType={x:Null}}"
+                                        StrokeThickness="0"
+                                        StrokeShape="RoundRectangle 10"
+                                        Padding="12">
+
+                                        <Border.Triggers>
+
+                                            <DataTrigger
+                                                TargetType="Border"
+                                                Binding="{Binding IsCorrect}"
+                                                Value="False">
+
+                                                <Setter
+                                                    Property="BackgroundColor"
+                                                    Value="#FEF2F2"/>
+
+                                            </DataTrigger>
+
+                                        </Border.Triggers>
+
+                                        <VerticalStackLayout Spacing="6">
+
+                                            <Label Text="Your answer"
+                                                   FontSize="13"
+                                                   TextColor="#64748B"/>
+
+                                            <Label
+                                                Text="{Binding UserAnswer}"
+                                                FontSize="17"
+                                                FontAttributes="Bold"
+                                                TextColor="{Binding
+                                                    Source={x:Reference PageRoot},
+                                                    Path=BindingContext.CorrectColor,
+                                                    x:DataType={x:Null}}">
+
+                                                <Label.Triggers>
+
+                                                    <DataTrigger
+                                                        TargetType="Label"
+                                                        Binding="{Binding IsCorrect}"
+                                                        Value="False">
+
+                                                        <Setter
+                                                            Property="TextColor"
+                                                            Value="{Binding
+                                                                Source={x:Reference PageRoot},
+                                                                Path=BindingContext.IncorrectColor,
+                                                                x:DataType={x:Null}}"/>
+
+                                                    </DataTrigger>
+
+                                                </Label.Triggers>
+
+                                            </Label>
+
+                                        </VerticalStackLayout>
+
+                                    </Border>
+
+                                    <!-- Correct answer -->
+
+                                    <Border
+                                        IsVisible="{Binding IsIncorrect}"
+                                        BackgroundColor="{Binding
+                                            Source={x:Reference PageRoot},
+                                            Path=BindingContext.CorrectBackgroundColor,
+                                            x:DataType={x:Null}}"
+                                        StrokeThickness="0"
+                                        StrokeShape="RoundRectangle 10"
+                                        Padding="12">
+
+                                        <VerticalStackLayout Spacing="6">
+
+                                            <Label Text="Correct answer"
+                                                   FontSize="13"
+                                                   TextColor="#64748B"/>
+
+                                            <Label
+                                                Text="{Binding CorrectAnswer}"
+                                                FontSize="17"
+                                                FontAttributes="Bold"
+                                                TextColor="{Binding
+                                                    Source={x:Reference PageRoot},
+                                                    Path=BindingContext.CorrectColor,
+                                                    x:DataType={x:Null}}"/>
+
+                                        </VerticalStackLayout>
+
+                                    </Border>
+
+                                    <!-- Explanation -->
+
+                                    <Label Text="Explanation"
+                                           FontSize="14"
+                                           FontAttributes="Bold"
+                                           TextColor="#243349"/>
+
+                                    <Label Text="{Binding Explanation}"
+                                           FontSize="14"
+                                           TextColor="#64748B"/>
+
+                                </VerticalStackLayout>
+
+                            </toolkit:Expander>
+
+                        </Border>
+
+                    </DataTemplate>
+
+                </BindableLayout.ItemTemplate>
+
+            </VerticalStackLayout>
+
+            <!-- Back to results -->
+
+            <Button Text="Back to results"
+                    BackgroundColor="{Binding AccentColor}"
+                    TextColor="White"
+                    FontSize="17"
+                    FontAttributes="Bold"
+                    CornerRadius="12"
+                    HeightRequest="54"
+                    Command="{Binding BackToResultsCommand}"/>
+
+        </VerticalStackLayout>
+
+    </ScrollView>
+
+</ContentPage>
