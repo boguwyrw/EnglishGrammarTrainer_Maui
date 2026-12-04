@@ -1,0 +1,467 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:EnglishGrammarTrainer.ViewModels"
+    xmlns:models="clr-namespace:EnglishGrammarTrainer.Models"
+    x:Class="EnglishGrammarTrainer.Views.ExerciseSettingsPage"
+    x:DataType="vm:ExerciseSettingsViewModel"
+    Title="{Binding TenseTitle}"
+    BackgroundColor="#F8FAFC">
+
+    <ContentPage.Resources>
+
+        <Style x:Key="ExerciseCardStyle"
+               TargetType="Border">
+            <Setter Property="BackgroundColor" Value="White"/>
+            <Setter Property="Stroke" Value="#E2E8F0"/>
+            <Setter Property="StrokeThickness" Value="1"/>
+            <Setter Property="StrokeShape" Value="RoundRectangle 12"/>
+            <Setter Property="Padding" Value="16"/>
+        </Style>
+
+        <Style x:Key="ExerciseTitleStyle"
+               TargetType="Label">
+            <Setter Property="FontSize" Value="17"/>
+            <Setter Property="FontAttributes" Value="Bold"/>
+            <Setter Property="TextColor" Value="#243349"/>
+        </Style>
+
+        <Style x:Key="ExerciseDescriptionStyle"
+               TargetType="Label">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="TextColor" Value="#64748B"/>
+        </Style>
+
+        <Style x:Key="SelectionIndicatorStyle"
+               TargetType="Label">
+            <Setter Property="Text" Value="○"/>
+            <Setter Property="FontSize" Value="24"/>
+            <Setter Property="TextColor" Value="#CBD5E1"/>
+            <Setter Property="VerticalOptions" Value="Center"/>
+        </Style>
+
+        <Style x:Key="QuestionCountStyle"
+               TargetType="Button">
+            <Setter Property="BackgroundColor" Value="White"/>
+            <Setter Property="TextColor" Value="#243349"/>
+            <Setter Property="BorderColor" Value="#E2E8F0"/>
+            <Setter Property="BorderWidth" Value="1"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="HeightRequest" Value="44"/>
+        </Style>
+
+    </ContentPage.Resources>
+
+    <ScrollView>
+
+        <VerticalStackLayout Padding="24"
+                             Spacing="16">
+
+            <!-- Header -->
+
+            <VerticalStackLayout
+                HorizontalOptions="Center"
+                Spacing="8">
+
+                <Label Text="✎"
+                       FontSize="48"
+                       TextColor="{Binding AccentColor}"
+                       HorizontalOptions="Center"/>
+
+                <Label Text="{Binding TenseTitle}"
+                       FontSize="28"
+                       FontAttributes="Bold"
+                       TextColor="{Binding AccentColor}"
+                       HorizontalOptions="Center"/>
+
+                <Label Text="Practice exercises"
+                       FontSize="15"
+                       TextColor="#64748B"
+                       HorizontalOptions="Center"/>
+
+            </VerticalStackLayout>
+
+            <Label Text="Choose exercise type"
+                   FontSize="18"
+                   FontAttributes="Bold"
+                   TextColor="#243349"/>
+
+            <!-- Multiple Choice -->
+
+            <Border Style="{StaticResource ExerciseCardStyle}">
+
+                <Border.Triggers>
+                    <DataTrigger TargetType="Border"
+                                 Binding="{Binding SelectedExerciseType}"
+                                 Value="{x:Static models:ExerciseType.MultipleChoice}">
+                        <Setter Property="Stroke"
+                                Value="{Binding AccentColor}"/>
+                        <Setter Property="StrokeThickness" Value="2"/>
+                    </DataTrigger>
+                </Border.Triggers>
+
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer
+                        Command="{Binding SelectExerciseTypeCommand}"
+                        CommandParameter="{x:Static models:ExerciseType.MultipleChoice}"/>
+                </Border.GestureRecognizers>
+
+                <Grid ColumnDefinitions="40,*,Auto"
+                      ColumnSpacing="12">
+
+                    <Label Text="☷"
+                           FontSize="28"
+                           TextColor="{Binding AccentColor}"
+                           VerticalOptions="Center"/>
+
+                    <VerticalStackLayout Grid.Column="1"
+                                         Spacing="4">
+                        <Label Text="Multiple Choice"
+                               Style="{StaticResource ExerciseTitleStyle}"/>
+                        <Label Text="Wybór poprawnej odpowiedzi"
+                               Style="{StaticResource ExerciseDescriptionStyle}"/>
+                    </VerticalStackLayout>
+
+                    <Label Grid.Column="2"
+                           Style="{StaticResource SelectionIndicatorStyle}">
+                        <Label.Triggers>
+                            <DataTrigger TargetType="Label"
+                                         Binding="{Binding SelectedExerciseType}"
+                                         Value="{x:Static models:ExerciseType.MultipleChoice}">
+                                <Setter Property="Text" Value="✓"/>
+                                <Setter Property="TextColor"
+                                        Value="{Binding AccentColor}"/>
+                            </DataTrigger>
+                        </Label.Triggers>
+                    </Label>
+
+                </Grid>
+
+            </Border>
+
+            <!-- Fill in the Blanks -->
+
+            <Border Style="{StaticResource ExerciseCardStyle}">
+
+                <Border.Triggers>
+                    <DataTrigger TargetType="Border"
+                                 Binding="{Binding SelectedExerciseType}"
+                                 Value="{x:Static models:ExerciseType.FillInTheBlanks}">
+                        <Setter Property="Stroke"
+                                Value="{Binding AccentColor}"/>
+                        <Setter Property="StrokeThickness" Value="2"/>
+                    </DataTrigger>
+                </Border.Triggers>
+
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer
+                        Command="{Binding SelectExerciseTypeCommand}"
+                        CommandParameter="{x:Static models:ExerciseType.FillInTheBlanks}"/>
+                </Border.GestureRecognizers>
+
+                <Grid ColumnDefinitions="40,*,Auto"
+                      ColumnSpacing="12">
+
+                    <Label Text="✎"
+                           FontSize="28"
+                           TextColor="{Binding AccentColor}"
+                           VerticalOptions="Center"/>
+
+                    <VerticalStackLayout Grid.Column="1"
+                                         Spacing="4">
+                        <Label Text="Fill in the Blanks"
+                               Style="{StaticResource ExerciseTitleStyle}"/>
+                        <Label Text="Uzupełnianie luk"
+                               Style="{StaticResource ExerciseDescriptionStyle}"/>
+                    </VerticalStackLayout>
+
+                    <Label Grid.Column="2"
+                           Style="{StaticResource SelectionIndicatorStyle}">
+                        <Label.Triggers>
+                            <DataTrigger TargetType="Label"
+                                         Binding="{Binding SelectedExerciseType}"
+                                         Value="{x:Static models:ExerciseType.FillInTheBlanks}">
+                                <Setter Property="Text" Value="✓"/>
+                                <Setter Property="TextColor"
+                                        Value="{Binding AccentColor}"/>
+                            </DataTrigger>
+                        </Label.Triggers>
+                    </Label>
+
+                </Grid>
+
+            </Border>
+
+            <!-- Sentence Transformation -->
+
+            <Border Style="{StaticResource ExerciseCardStyle}">
+
+                <Border.Triggers>
+                    <DataTrigger TargetType="Border"
+                                 Binding="{Binding SelectedExerciseType}"
+                                 Value="{x:Static models:ExerciseType.SentenceTransformation}">
+                        <Setter Property="Stroke"
+                                Value="{Binding AccentColor}"/>
+                        <Setter Property="StrokeThickness" Value="2"/>
+                    </DataTrigger>
+                </Border.Triggers>
+
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer
+                        Command="{Binding SelectExerciseTypeCommand}"
+                        CommandParameter="{x:Static models:ExerciseType.SentenceTransformation}"/>
+                </Border.GestureRecognizers>
+
+                <Grid ColumnDefinitions="40,*,Auto"
+                      ColumnSpacing="12">
+
+                    <Label Text="⇄"
+                           FontSize="28"
+                           TextColor="{Binding AccentColor}"
+                           VerticalOptions="Center"/>
+
+                    <VerticalStackLayout Grid.Column="1"
+                                         Spacing="4">
+                        <Label Text="Sentence Transformation"
+                               Style="{StaticResource ExerciseTitleStyle}"/>
+                        <Label Text="Przekształcanie zdań"
+                               Style="{StaticResource ExerciseDescriptionStyle}"/>
+                    </VerticalStackLayout>
+
+                    <Label Grid.Column="2"
+                           Style="{StaticResource SelectionIndicatorStyle}">
+                        <Label.Triggers>
+                            <DataTrigger TargetType="Label"
+                                         Binding="{Binding SelectedExerciseType}"
+                                         Value="{x:Static models:ExerciseType.SentenceTransformation}">
+                                <Setter Property="Text" Value="✓"/>
+                                <Setter Property="TextColor"
+                                        Value="{Binding AccentColor}"/>
+                            </DataTrigger>
+                        </Label.Triggers>
+                    </Label>
+
+                </Grid>
+
+            </Border>
+
+            <!-- Translation -->
+
+            <Border Style="{StaticResource ExerciseCardStyle}">
+
+                <Border.Triggers>
+                    <DataTrigger TargetType="Border"
+                                 Binding="{Binding SelectedExerciseType}"
+                                 Value="{x:Static models:ExerciseType.Translation}">
+                        <Setter Property="Stroke"
+                                Value="{Binding AccentColor}"/>
+                        <Setter Property="StrokeThickness" Value="2"/>
+                    </DataTrigger>
+                </Border.Triggers>
+
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer
+                        Command="{Binding SelectExerciseTypeCommand}"
+                        CommandParameter="{x:Static models:ExerciseType.Translation}"/>
+                </Border.GestureRecognizers>
+
+                <Grid ColumnDefinitions="40,*,Auto"
+                      ColumnSpacing="12">
+
+                    <Label Text="A↔"
+                           FontSize="24"
+                           TextColor="{Binding AccentColor}"
+                           VerticalOptions="Center"/>
+
+                    <VerticalStackLayout Grid.Column="1"
+                                         Spacing="4">
+                        <Label Text="Translation"
+                               Style="{StaticResource ExerciseTitleStyle}"/>
+                        <Label Text="Tłumaczenie z polskiego na angielski"
+                               Style="{StaticResource ExerciseDescriptionStyle}"/>
+                    </VerticalStackLayout>
+
+                    <Label Grid.Column="2"
+                           Style="{StaticResource SelectionIndicatorStyle}">
+                        <Label.Triggers>
+                            <DataTrigger TargetType="Label"
+                                         Binding="{Binding SelectedExerciseType}"
+                                         Value="{x:Static models:ExerciseType.Translation}">
+                                <Setter Property="Text" Value="✓"/>
+                                <Setter Property="TextColor"
+                                        Value="{Binding AccentColor}"/>
+                            </DataTrigger>
+                        </Label.Triggers>
+                    </Label>
+
+                </Grid>
+
+            </Border>
+
+            <!-- Mixed Exercises -->
+
+            <Border Style="{StaticResource ExerciseCardStyle}">
+
+                <Border.Triggers>
+                    <DataTrigger TargetType="Border"
+                                 Binding="{Binding SelectedExerciseType}"
+                                 Value="{x:Static models:ExerciseType.Mixed}">
+                        <Setter Property="Stroke"
+                                Value="{Binding AccentColor}"/>
+                        <Setter Property="StrokeThickness" Value="2"/>
+                    </DataTrigger>
+                </Border.Triggers>
+
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer
+                        Command="{Binding SelectExerciseTypeCommand}"
+                        CommandParameter="{x:Static models:ExerciseType.Mixed}"/>
+                </Border.GestureRecognizers>
+
+                <Grid ColumnDefinitions="40,*,Auto"
+                      ColumnSpacing="12">
+
+                    <Label Text="⤨"
+                           FontSize="28"
+                           TextColor="{Binding AccentColor}"
+                           VerticalOptions="Center"/>
+
+                    <VerticalStackLayout Grid.Column="1"
+                                         Spacing="4">
+                        <Label Text="Mixed Exercises"
+                               Style="{StaticResource ExerciseTitleStyle}"/>
+                        <Label Text="Wszystkie rodzaje ćwiczeń"
+                               Style="{StaticResource ExerciseDescriptionStyle}"/>
+                    </VerticalStackLayout>
+
+                    <Label Grid.Column="2"
+                           Style="{StaticResource SelectionIndicatorStyle}">
+                        <Label.Triggers>
+                            <DataTrigger TargetType="Label"
+                                         Binding="{Binding SelectedExerciseType}"
+                                         Value="{x:Static models:ExerciseType.Mixed}">
+                                <Setter Property="Text" Value="✓"/>
+                                <Setter Property="TextColor"
+                                        Value="{Binding AccentColor}"/>
+                            </DataTrigger>
+                        </Label.Triggers>
+                    </Label>
+
+                </Grid>
+
+            </Border>
+
+            <!-- Number of questions -->
+
+            <Label Text="Number of questions"
+                   FontSize="18"
+                   FontAttributes="Bold"
+                   TextColor="#243349"
+                   Margin="0,8,0,0"/>
+
+            <Grid ColumnDefinitions="*,*,*,*"
+                  ColumnSpacing="8">
+
+                <Button Text="5"
+                        Style="{StaticResource QuestionCountStyle}"
+                        Command="{Binding SelectQuestionCountCommand}">
+
+                    <Button.CommandParameter>
+                        <x:Int32>5</x:Int32>
+                    </Button.CommandParameter>
+
+                    <Button.Triggers>
+                        <DataTrigger TargetType="Button"
+                                     Binding="{Binding SelectedQuestionCount}"
+                                     Value="5">
+                            <Setter Property="BackgroundColor"
+                                    Value="{Binding AccentColor}"/>
+                            <Setter Property="TextColor" Value="White"/>
+                        </DataTrigger>
+                    </Button.Triggers>
+
+                </Button>
+
+                <Button Grid.Column="1"
+                        Text="10"
+                        Style="{StaticResource QuestionCountStyle}"
+                        Command="{Binding SelectQuestionCountCommand}">
+
+                    <Button.CommandParameter>
+                        <x:Int32>10</x:Int32>
+                    </Button.CommandParameter>
+
+                    <Button.Triggers>
+                        <DataTrigger TargetType="Button"
+                                     Binding="{Binding SelectedQuestionCount}"
+                                     Value="10">
+                            <Setter Property="BackgroundColor"
+                                    Value="{Binding AccentColor}"/>
+                            <Setter Property="TextColor" Value="White"/>
+                        </DataTrigger>
+                    </Button.Triggers>
+
+                </Button>
+
+                <Button Grid.Column="2"
+                        Text="15"
+                        Style="{StaticResource QuestionCountStyle}"
+                        Command="{Binding SelectQuestionCountCommand}">
+
+                    <Button.CommandParameter>
+                        <x:Int32>15</x:Int32>
+                    </Button.CommandParameter>
+
+                    <Button.Triggers>
+                        <DataTrigger TargetType="Button"
+                                     Binding="{Binding SelectedQuestionCount}"
+                                     Value="15">
+                            <Setter Property="BackgroundColor"
+                                    Value="{Binding AccentColor}"/>
+                            <Setter Property="TextColor" Value="White"/>
+                        </DataTrigger>
+                    </Button.Triggers>
+
+                </Button>
+
+                <Button Grid.Column="3"
+                        Text="20"
+                        Style="{StaticResource QuestionCountStyle}"
+                        Command="{Binding SelectQuestionCountCommand}">
+
+                    <Button.CommandParameter>
+                        <x:Int32>20</x:Int32>
+                    </Button.CommandParameter>
+
+                    <Button.Triggers>
+                        <DataTrigger TargetType="Button"
+                                     Binding="{Binding SelectedQuestionCount}"
+                                     Value="20">
+                            <Setter Property="BackgroundColor"
+                                    Value="{Binding AccentColor}"/>
+                            <Setter Property="TextColor" Value="White"/>
+                        </DataTrigger>
+                    </Button.Triggers>
+
+                </Button>
+
+            </Grid>
+
+            <!-- Start practice -->
+
+            <Button Text="Start practice"
+                    BackgroundColor="{Binding AccentColor}"
+                    TextColor="White"
+                    FontSize="18"
+                    FontAttributes="Bold"
+                    CornerRadius="12"
+                    HeightRequest="54"
+                    Margin="0,8,0,0"
+                    IsEnabled="False"/>
+
+        </VerticalStackLayout>
+
+    </ScrollView>
+
+</ContentPage>

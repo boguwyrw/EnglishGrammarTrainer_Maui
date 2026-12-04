@@ -195,17 +195,14 @@
 
             </VerticalStackLayout>
 
-            <Button
-                Text="Start practice"
+            <Button Text="Start practice"
                 BackgroundColor="#2563EB"
                 TextColor="White"
                 FontSize="18"
                 FontAttributes="Bold"
                 CornerRadius="12"
-                HeightRequest="52"
-                Margin="0,16,0,0"
-                HorizontalOptions="Fill"
-                IsEnabled="False" />
+                HeightRequest="54"
+                Command="{Binding StartPracticeCommand}"/>
             
         </VerticalStackLayout>
     </ScrollView>

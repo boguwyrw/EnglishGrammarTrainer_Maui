@@ -1,6 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EnglishGrammarTrainer.Views;
+using EnglishGrammarTrainer.Models;
 
 namespace EnglishGrammarTrainer.ViewModels;
 
@@ -21,7 +22,12 @@ public partial class MainPageViewModel : ObservableObject
     [RelayCommand]
     private async Task OpenMixedPracticeAsync()
     {
-        await Shell.Current.GoToAsync(nameof(MixedPracticePage));
+        await Shell.Current.GoToAsync(
+            nameof(ExerciseSettingsPage),
+            new ShellNavigationQueryParameters
+            {
+                ["Tense"] = GrammarTense.Mixed
+            });
     }
 
     [RelayCommand]
