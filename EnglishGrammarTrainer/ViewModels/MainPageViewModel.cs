@@ -1,23 +1,38 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using EnglishGrammarTrainer.Views;
 
 namespace EnglishGrammarTrainer.ViewModels;
 
 public partial class MainPageViewModel : ObservableObject
 {
-    [ObservableProperty]
-    private int count = 0;
-
-    [ObservableProperty]
-    private string buttonText = "Click me";
+    [RelayCommand]
+    private async Task OpenPresentSimpleAsync()
+    {
+        await Shell.Current.GoToAsync(nameof(PresentSimplePage));
+    }
 
     [RelayCommand]
-    private void IncrementCount()
+    private async Task OpenPastSimpleAsync()
     {
-        Count++;
+        await Shell.Current.GoToAsync(nameof(PastSimplePage));
+    }
 
-        ButtonText = Count == 1
-            ? $"Clicked {Count} time"
-            : $"Clicked {Count} times";
+    [RelayCommand]
+    private async Task OpenMixedPracticeAsync()
+    {
+        await Shell.Current.GoToAsync(nameof(MixedPracticePage));
+    }
+
+    [RelayCommand]
+    private async Task OpenProgressAsync()
+    {
+        await Shell.Current.GoToAsync(nameof(ProgressPage));
+    }
+
+    [RelayCommand]
+    private async Task OpenSettingsAsync()
+    {
+        await Shell.Current.GoToAsync(nameof(SettingsPage));
     }
 }

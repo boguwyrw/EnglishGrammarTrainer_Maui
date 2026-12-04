@@ -4,33 +4,184 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:vm="clr-namespace:EnglishGrammarTrainer.ViewModels"
     x:Class="EnglishGrammarTrainer.Views.MainPage"
-    x:DataType="vm:MainPageViewModel">
+    x:DataType="vm:MainPageViewModel"
+    BackgroundColor="#F8FAFC"
+    Shell.NavBarIsVisible="False">
 
     <ScrollView>
-        <VerticalStackLayout
-            Padding="30,0"
-            Spacing="25">
-            <Image
-                Source="dotnet_bot.png"
-                HeightRequest="185"
-                Aspect="AspectFit"
-                SemanticProperties.Description="dot net bot in a submarine number ten" />
+        <VerticalStackLayout Padding="24"
+                             Spacing="16">
 
             <Label
-                Text="Hello, World!"
-                Style="{StaticResource Headline}"
-                SemanticProperties.HeadingLevel="Level1" />
+                Text="English Grammar Trainer"
+                FontSize="28"
+                FontAttributes="Bold"
+                TextColor="#243349"
+                HorizontalTextAlignment="Center" />
 
             <Label
-                Text="Welcome to &#10;.NET Multi-platform App UI"
-                Style="{StaticResource SubHeadline}"
-                SemanticProperties.HeadingLevel="Level2"
-                SemanticProperties.Description="Welcome to dot net Multi platform App U I" />
+                Text="Learn English step by step"
+                FontSize="14"
+                TextColor="#64748B"
+                HorizontalTextAlignment="Center" />
 
-            <Button
-                Text="{Binding ButtonText}"
-                Command="{Binding IncrementCountCommand}"
-                HorizontalOptions="Fill" />
+            <Grid
+                ColumnDefinitions="*,*"
+                RowDefinitions="140,140"
+                ColumnSpacing="16"
+                RowSpacing="16"
+                Margin="0,24,0,0">
+
+                <Border
+                    Grid.Row="0"
+                    Grid.Column="0"
+                    BackgroundColor="White"
+                    Stroke="#E2E8F0"
+                    StrokeShape="RoundRectangle 16">
+
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer
+                            Command="{Binding OpenPresentSimpleCommand}" />
+                    </Border.GestureRecognizers>
+
+                    <VerticalStackLayout
+                        Spacing="12"
+                        VerticalOptions="Center">
+
+                        <Image
+                            Source="present_simple.png"
+                            WidthRequest="48"
+                            HeightRequest="48" />
+
+                        <Label
+                            Text="Present Simple"
+                            TextColor="#243349"
+                            FontSize="18"
+                            HorizontalTextAlignment="Center" />
+
+                    </VerticalStackLayout>
+
+                </Border>
+
+                <Border
+                    Grid.Row="0"
+                    Grid.Column="1"
+                    BackgroundColor="White"
+                    Stroke="#E2E8F0"
+                    StrokeShape="RoundRectangle 16">
+
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer
+                            Command="{Binding OpenPastSimpleCommand}" />
+                    </Border.GestureRecognizers>
+
+                    <VerticalStackLayout
+                        Spacing="12"
+                        VerticalOptions="Center">
+
+                        <Image
+                            Source="past_simple.png"
+                            WidthRequest="48"
+                            HeightRequest="48" />
+
+                        <Label
+                            Text="Past Simple"
+                            TextColor="#243349"
+                            FontSize="18"
+                            HorizontalTextAlignment="Center" />
+
+                    </VerticalStackLayout>
+
+                </Border>
+
+                <Border
+                    Grid.Row="1"
+                    Grid.Column="0"
+                    BackgroundColor="White"
+                    Stroke="#E2E8F0"
+                    StrokeShape="RoundRectangle 16">
+
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer
+                            Command="{Binding OpenMixedPracticeCommand}" />
+                    </Border.GestureRecognizers>
+
+                    <VerticalStackLayout
+                        Spacing="12"
+                        VerticalOptions="Center">
+
+                        <Image
+                            Source="mixed_practice.png"
+                            WidthRequest="48"
+                            HeightRequest="48" />
+
+                        <Label
+                            Text="Mixed Practice"
+                            TextColor="#243349"
+                            FontSize="18"
+                            HorizontalTextAlignment="Center" />
+
+                    </VerticalStackLayout>
+
+                </Border>
+
+                <Border
+                    Grid.Row="1"
+                    Grid.Column="1"
+                    BackgroundColor="White"
+                    Stroke="#E2E8F0"
+                    StrokeShape="RoundRectangle 16">
+
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer
+                            Command="{Binding OpenProgressCommand}" />
+                    </Border.GestureRecognizers>
+
+                    <VerticalStackLayout
+                        Spacing="12"
+                        VerticalOptions="Center">
+
+                        <Image
+                            Source="my_progress.png"
+                            WidthRequest="48"
+                            HeightRequest="48" />
+
+                        <Label
+                            Text="My Progress"
+                            TextColor="#243349"
+                            FontSize="18"
+                            HorizontalTextAlignment="Center" />
+
+                    </VerticalStackLayout>
+
+                </Border>
+
+            </Grid>
+            
+            <HorizontalStackLayout
+                HorizontalOptions="Center"
+                VerticalOptions="Center"
+                Spacing="8"
+                Margin="0,24,0,0">
+
+                <HorizontalStackLayout.GestureRecognizers>
+                    <TapGestureRecognizer
+                        Command="{Binding OpenSettingsCommand}" />
+                </HorizontalStackLayout.GestureRecognizers>
+
+                <Image
+                    Source="settings.png"
+                    WidthRequest="24"
+                    HeightRequest="24" />
+
+                <Label
+                    Text="Settings"
+                    FontSize="16"
+                    TextColor="#243349"
+                    VerticalOptions="Center" />
+
+            </HorizontalStackLayout>
+            
         </VerticalStackLayout>
     </ScrollView>
 
