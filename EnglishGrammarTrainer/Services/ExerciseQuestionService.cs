@@ -4,6 +4,20 @@ namespace EnglishGrammarTrainer.Services;
 
 public class ExerciseQuestionService
 {
+    private readonly GeminiApiService _geminiApiService;
+    private readonly ExercisePromptService _promptService;
+    private readonly ExerciseResponseService _responseService;
+
+    public ExerciseQuestionService(
+        GeminiApiService geminiApiService,
+        ExercisePromptService promptService,
+        ExerciseResponseService responseService)
+    {
+        _geminiApiService = geminiApiService;
+        _promptService = promptService;
+        _responseService = responseService;
+    }
+
     private readonly List<ExerciseQuestion> _questions;
 
     public ExerciseQuestionService()
@@ -12,6 +26,28 @@ public class ExerciseQuestionService
 
         _questions.AddRange(GetPresentSimpleQuestions());
         _questions.AddRange(GetPastSimpleQuestions());
+    }
+
+    public async Task<List<ExerciseQuestion>> GetQuestionsAsync(
+    ExerciseSettings settings,
+    CancellationToken cancellationToken = default)
+    {
+        if (settings.QuestionCount is not (5 or 10 or 15 or 20))
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(settings.QuestionCount));
+        }
+
+        string prompt = _promptService.CreatePrompt(settings);
+
+        string response =
+            await _geminiApiService.GenerateContentAsync(
+                prompt,
+                cancellationToken);
+
+        return _responseService.ParseQuestions(
+            response,
+            settings);
     }
 
     public List<ExerciseQuestion> GetQuestions(

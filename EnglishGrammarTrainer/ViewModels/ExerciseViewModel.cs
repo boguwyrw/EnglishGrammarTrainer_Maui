@@ -13,6 +13,15 @@ public partial class ExerciseViewModel
     private readonly ExerciseSessionService _sessionService;
 
     [ObservableProperty]
+    private bool isLoading;
+
+    [ObservableProperty]
+    private string errorMessage = string.Empty;
+
+    public bool HasError =>
+        !string.IsNullOrWhiteSpace(ErrorMessage);
+
+    [ObservableProperty]
     private GrammarTense selectedTense;
 
     [ObservableProperty]
@@ -146,28 +155,60 @@ public partial class ExerciseViewModel
     public string NextButtonText =>
         IsLastQuestion ? "Show results" : "Next question";
 
-    public void ApplyQueryAttributes(
-        IDictionary<string, object> query)
+    public async void ApplyQueryAttributes(
+    IDictionary<string, object> query)
     {
         if (query.TryGetValue("Settings", out var value)
             && value is ExerciseSettings settings)
         {
-            StartSession(settings);
+            await StartSessionAsync(settings);
         }
     }
 
-    private void StartSession(ExerciseSettings settings)
+    private async Task StartSessionAsync(
+    ExerciseSettings settings)
     {
-        _sessionService.StartSession(settings);
+        if (IsLoading)
+            return;
 
-        SelectedTense = settings.Tense;
+        IsLoading = true;
+        ErrorMessage = string.Empty;
 
-        TotalQuestions = _sessionService.TotalQuestions;
-        CorrectAnswers = 0;
-        Progress = 0;
-        SessionResult = null;
+        try
+        {
+            SelectedTense = settings.Tense;
 
-        LoadCurrentQuestion();
+            TotalQuestions = 0;
+            CorrectAnswers = 0;
+            Progress = 0;
+            SessionResult = null;
+
+            CurrentQuestion = null;
+            CurrentQuestionNumber = 0;
+            UserAnswer = string.Empty;
+            Options.Clear();
+
+            IsAnswerChecked = false;
+            IsCorrect = false;
+            IsLastQuestion = false;
+
+            await _sessionService.StartSessionAsync(settings);
+
+            TotalQuestions = _sessionService.TotalQuestions;
+
+            LoadCurrentQuestion();
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+        finally
+        {
+            IsLoading = false;
+
+            CheckAnswerCommand.NotifyCanExecuteChanged();
+            NextQuestionCommand.NotifyCanExecuteChanged();
+        }
     }
 
     private void LoadCurrentQuestion()
@@ -210,7 +251,9 @@ public partial class ExerciseViewModel
 
     private bool CanCheckAnswer()
     {
-        return _sessionService.IsSessionActive
+        return !IsLoading
+            && !HasError
+            && _sessionService.IsSessionActive
             && CurrentQuestion is not null
             && !IsAnswerChecked
             && !string.IsNullOrWhiteSpace(UserAnswer);
@@ -239,9 +282,11 @@ public partial class ExerciseViewModel
 
     private bool CanMoveNext()
     {
-        return IsAnswerChecked &&
-            (_sessionService.IsSessionActive ||
-             SessionResult is not null);
+        return !IsLoading
+            && !HasError
+            && IsAnswerChecked
+            && (_sessionService.IsSessionActive
+                || SessionResult is not null);
     }
 
     [RelayCommand(CanExecute = nameof(CanMoveNext))]
@@ -312,5 +357,16 @@ public partial class ExerciseViewModel
     partial void OnIsLastQuestionChanged(bool value)
     {
         OnPropertyChanged(nameof(NextButtonText));
+    }
+
+    partial void OnIsLoadingChanged(bool value)
+    {
+        CheckAnswerCommand.NotifyCanExecuteChanged();
+        NextQuestionCommand.NotifyCanExecuteChanged();
+    }
+
+    partial void OnErrorMessageChanged(string value)
+    {
+        OnPropertyChanged(nameof(HasError));
     }
 }

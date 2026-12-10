@@ -29,6 +29,10 @@ namespace EnglishGrammarTrainer
             builder.Services.AddSingleton<GrammarTheoryService>();
             builder.Services.AddSingleton<AnswerValidationService>();
             builder.Services.AddSingleton<ExerciseQuestionService>();
+            builder.Services.AddSingleton<GeminiApiService>();
+            builder.Services.AddSingleton<ExercisePromptService>();
+            builder.Services.AddSingleton<ExerciseResponseService>();
+
             builder.Services.AddTransient<ExerciseSessionService>();
 
             builder.Services.AddTransient<GrammarTheoryViewModel>();

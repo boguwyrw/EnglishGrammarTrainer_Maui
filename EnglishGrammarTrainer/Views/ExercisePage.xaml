@@ -27,7 +27,76 @@
         <VerticalStackLayout Padding="24"
                              Spacing="16">
 
-            <!-- Header -->
+            <!-- Loading indicator -->
+
+            <VerticalStackLayout IsVisible="{Binding IsLoading}"
+                 Spacing="16"
+                 Padding="24">
+
+                <ActivityIndicator
+                    IsRunning="{Binding IsLoading}"
+                    Color="{Binding AccentColor}"
+                    WidthRequest="48"
+                    HeightRequest="48"
+                    HorizontalOptions="Center"/>
+
+                <Label Text="Generating exercises..."
+                   FontSize="20"
+                   FontAttributes="Bold"
+                   TextColor="{Binding AccentColor}"
+                   HorizontalTextAlignment="Center"/>
+
+                <Label Text="Please wait."
+                   FontSize="14"
+                   TextColor="#64748B"
+                   HorizontalTextAlignment="Center"/>
+
+            </VerticalStackLayout>
+
+            <!-- API error -->
+
+            <Border IsVisible="{Binding HasError}"
+                BackgroundColor="#FEF2F2"
+                Stroke="#DC2626"
+                StrokeShape="RoundRectangle 12"
+                Padding="16">
+
+                <VerticalStackLayout Spacing="10">
+
+                    <Label Text="Unable to generate exercises"
+                       FontSize="18"
+                       FontAttributes="Bold"
+                       TextColor="#DC2626"/>
+
+                    <Label Text="{Binding ErrorMessage}"
+                       FontSize="14"
+                       TextColor="#243349"/>
+
+                </VerticalStackLayout>
+
+            </Border>
+
+            <!-- Exercise content -->
+
+            <VerticalStackLayout Spacing="16">
+
+                <VerticalStackLayout.Triggers>
+
+                    <DataTrigger TargetType="VerticalStackLayout"
+                     Binding="{Binding IsLoading}"
+                     Value="True">
+                        <Setter Property="IsVisible" Value="False"/>
+                    </DataTrigger>
+
+                    <DataTrigger TargetType="VerticalStackLayout"
+                     Binding="{Binding HasError}"
+                     Value="True">
+                        <Setter Property="IsVisible" Value="False"/>
+                    </DataTrigger>
+
+                </VerticalStackLayout.Triggers>
+
+                <!-- Header -->
 
             <Grid ColumnDefinitions="*,Auto">
 
@@ -267,6 +336,8 @@
                     BackgroundColor="{Binding AccentColor}"
                     Command="{Binding NextQuestionCommand}"
                     IsVisible="{Binding IsAnswerChecked}"/>
+
+            </VerticalStackLayout>
 
         </VerticalStackLayout>
 

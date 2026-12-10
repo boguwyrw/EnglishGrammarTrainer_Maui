@@ -46,6 +46,48 @@ public class ExerciseSessionService
             ? _questions[_currentQuestionIndex]
             : null;
 
+    public async Task StartSessionAsync(
+    ExerciseSettings settings,
+    CancellationToken cancellationToken = default)
+    {
+        if (settings.QuestionCount is not (5 or 10 or 15 or 20))
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(settings.QuestionCount));
+        }
+
+        var sessionSettings = new ExerciseSettings
+        {
+            Tense = settings.Tense,
+            Type = settings.Type,
+            QuestionCount = settings.QuestionCount
+        };
+
+        var questions = await _questionService.GetQuestionsAsync(
+            sessionSettings,
+            cancellationToken);
+
+        if (questions.Count != sessionSettings.QuestionCount)
+        {
+            throw new InvalidOperationException(
+                "Incorrect number of generated questions.");
+        }
+
+        _questions = questions;
+
+        _result = new ExerciseResult
+        {
+            Settings = sessionSettings,
+            StartedAt = DateTime.UtcNow
+        };
+
+        _currentQuestionIndex = 0;
+        _isCurrentQuestionAnswered = false;
+        _questionStartedAt = DateTime.UtcNow;
+
+        IsSessionActive = true;
+    }
+
     public void StartSession(ExerciseSettings settings)
     {
         if (settings.QuestionCount <= 0)
