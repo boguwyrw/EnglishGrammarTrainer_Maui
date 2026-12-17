@@ -40,7 +40,7 @@
                     HeightRequest="48"
                     HorizontalOptions="Center"/>
 
-                <Label Text="Generating exercises..."
+                <Label Text="Generating first five exercises..."
                    FontSize="20"
                    FontAttributes="Bold"
                    TextColor="{Binding AccentColor}"
@@ -72,6 +72,11 @@
                        FontSize="14"
                        TextColor="#243349"/>
 
+                    <Button Text="Try again"
+                            Style="{StaticResource ActionButtonStyle}"
+                            BackgroundColor="{Binding AccentColor}"
+                            Command="{Binding RetryGenerationCommand}"/>
+
                 </VerticalStackLayout>
 
             </Border>
@@ -98,106 +103,137 @@
 
                 <!-- Header -->
 
-            <Grid ColumnDefinitions="*,Auto">
+                <Grid ColumnDefinitions="*,Auto">
 
-                <Label Text="{Binding TenseTitle}"
+                    <Label Text="{Binding TenseTitle}"
                        FontSize="26"
                        FontAttributes="Bold"
                        TextColor="{Binding AccentColor}"/>
 
-                <Label Grid.Column="1"
+                    <Label Grid.Column="1"
                        Text="A1–A2"
                        FontSize="14"
                        TextColor="#64748B"
                        VerticalOptions="Center"/>
 
-            </Grid>
+                </Grid>
 
-            <!-- Question number and score -->
+                <!-- Question number and score -->
 
-            <Grid ColumnDefinitions="*,Auto">
+                <Grid ColumnDefinitions="*,Auto">
 
-                <HorizontalStackLayout Spacing="4">
+                    <HorizontalStackLayout Spacing="4">
 
-                    <Label Text="Question"
+                        <Label Text="Question"
                            TextColor="#64748B"/>
 
-                    <Label Text="{Binding CurrentQuestionNumber}"
+                        <Label Text="{Binding CurrentQuestionNumber}"
                            TextColor="#64748B"/>
 
-                    <Label Text="/"
+                        <Label Text="/"
                            TextColor="#64748B"/>
 
-                    <Label Text="{Binding TotalQuestions}"
+                        <Label Text="{Binding TotalQuestions}"
                            TextColor="#64748B"/>
 
-                </HorizontalStackLayout>
+                    </HorizontalStackLayout>
 
-                <HorizontalStackLayout Grid.Column="1"
+                    <HorizontalStackLayout Grid.Column="1"
                                        Spacing="6">
 
-                    <Label Text="✓"
+                        <Label Text="✓"
                            FontAttributes="Bold"
                            TextColor="{Binding CorrectColor}"/>
 
-                    <Label Text="{Binding CorrectAnswers,
+                        <Label Text="{Binding CorrectAnswers,
                                   StringFormat='{0} correct'}"
                            FontAttributes="Bold"
                            TextColor="{Binding CorrectColor}"/>
 
-                </HorizontalStackLayout>
+                    </HorizontalStackLayout>
 
-            </Grid>
+                </Grid>
 
-            <!-- Progress bar -->
+                <!-- Progress bar -->
 
-            <ProgressBar Progress="{Binding Progress}"
+                <ProgressBar Progress="{Binding Progress}"
                          ProgressColor="{Binding AccentColor}"
                          BackgroundColor="#E2E8F0"
                          HeightRequest="8"/>
 
-            <!-- Question card -->
+                <!-- Background generation -->
 
-            <Border BackgroundColor="White"
+                <HorizontalStackLayout Spacing="10">
+                    <ActivityIndicator
+                    IsVisible="{Binding IsGeneratingQuestions}"
+                    IsRunning="{Binding IsGeneratingQuestions}"
+                    Color="{Binding AccentColor}"
+                    WidthRequest="24"
+                    HeightRequest="24"/>
+                    <Label Text="{Binding GenerationStatus}"
+                       FontSize="14"
+                       TextColor="#64748B"
+                       VerticalOptions="Center"/>
+                </HorizontalStackLayout>
+
+                <Border IsVisible="{Binding HasGenerationError}"
+                    BackgroundColor="#FEF2F2"
+                    Stroke="#DC2626"
+                    StrokeShape="RoundRectangle 12"
+                    Padding="16">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="{Binding GenerationError}"
+                           TextColor="#243349"
+                           FontSize="14"/>
+                        <Button Text="Try again"
+                            Style="{StaticResource ActionButtonStyle}"
+                            BackgroundColor="{Binding AccentColor}"
+                            Command="{Binding RetryGenerationCommand}"/>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Question card -->
+
+                <Border BackgroundColor="White"
                     Stroke="#E2E8F0"
                     StrokeThickness="1"
                     StrokeShape="RoundRectangle 12"
                     Padding="20">
 
-                <VerticalStackLayout Spacing="16">
+                    <VerticalStackLayout Spacing="16">
 
-                    <Label Text="{Binding ExerciseTypeTitle}"
+                        <Label Text="{Binding ExerciseTypeTitle}"
                            FontSize="14"
                            FontAttributes="Bold"
                            TextColor="{Binding AccentColor}"/>
 
-                    <Label Text="{Binding CurrentQuestion.Instruction}"
+                        <Label Text="{Binding CurrentQuestion.Instruction}"
                            FontSize="14"
                            TextColor="#64748B"/>
 
-                    <Label Text="{Binding CurrentQuestion.Question}"
+                        <Label Text="{Binding CurrentQuestion.Question}"
                            FontSize="24"
                            FontAttributes="Bold"
                            TextColor="#243349"/>
 
-                    <!-- Multiple Choice -->
+                        <!-- Multiple Choice -->
 
-                    <VerticalStackLayout
+                        <VerticalStackLayout
                         IsVisible="{Binding IsMultipleChoice}"
                         Spacing="10"
                         BindableLayout.ItemsSource="{Binding Options}">
 
-                        <BindableLayout.ItemTemplate>
+                            <BindableLayout.ItemTemplate>
 
-                            <DataTemplate x:DataType="x:String">
+                                <DataTemplate x:DataType="x:String">
 
-                                <Border BackgroundColor="White"
+                                    <Border BackgroundColor="White"
                                         Stroke="#CBD5E1"
                                         StrokeThickness="1"
                                         StrokeShape="RoundRectangle 10"
                                         Padding="12">
 
-                                    <RadioButton
+                                        <RadioButton
                                         Content="{Binding .}"
                                         Value="{Binding .}"
                                         FontSize="18"
@@ -207,24 +243,24 @@
                                             x:DataType={x:Null}}"
                                         CheckedChanged="OnOptionCheckedChanged"/>
 
-                                </Border>
+                                    </Border>
 
-                            </DataTemplate>
+                                </DataTemplate>
 
-                        </BindableLayout.ItemTemplate>
+                            </BindableLayout.ItemTemplate>
 
-                    </VerticalStackLayout>
+                        </VerticalStackLayout>
 
-                    <!-- Text answer -->
+                        <!-- Text answer -->
 
-                    <Border BackgroundColor="White"
+                        <Border BackgroundColor="White"
                             Stroke="#CBD5E1"
                             StrokeThickness="1"
                             StrokeShape="RoundRectangle 10"
                             Padding="8"
                             IsVisible="{Binding IsTextAnswer}">
 
-                        <Editor Text="{Binding UserAnswer,
+                            <Editor Text="{Binding UserAnswer,
                                       Mode=TwoWay}"
                                 Placeholder="Enter your answer..."
                                 PlaceholderColor="#94A3B8"
@@ -237,105 +273,121 @@
                                 IsSpellCheckEnabled="False"
                                 IsTextPredictionEnabled="False"/>
 
-                    </Border>
+                        </Border>
 
-                </VerticalStackLayout>
+                    </VerticalStackLayout>
 
-            </Border>
+                </Border>
 
-            <!-- Answer feedback -->
+                <!-- Answer feedback -->
 
-            <Border IsVisible="{Binding IsAnswerChecked}"
+                <Border IsVisible="{Binding IsAnswerChecked}"
                     BackgroundColor="{Binding FeedbackBackgroundColor}"
                     StrokeThickness="0"
                     StrokeShape="RoundRectangle 12"
                     Padding="16">
 
-                <VerticalStackLayout Spacing="10">
+                    <VerticalStackLayout Spacing="10">
 
-                    <HorizontalStackLayout Spacing="8">
+                        <HorizontalStackLayout Spacing="8">
 
-                        <Label Text="✓"
+                            <Label Text="✓"
                                FontSize="22"
                                FontAttributes="Bold"
                                TextColor="{Binding FeedbackColor}"
                                VerticalOptions="Center">
 
-                            <Label.Triggers>
+                                <Label.Triggers>
 
-                                <DataTrigger TargetType="Label"
+                                    <DataTrigger TargetType="Label"
                                              Binding="{Binding IsCorrect}"
                                              Value="False">
-                                    <Setter Property="Text" Value="✕"/>
-                                </DataTrigger>
+                                        <Setter Property="Text" Value="✕"/>
+                                    </DataTrigger>
 
-                            </Label.Triggers>
+                                </Label.Triggers>
 
-                        </Label>
+                            </Label>
 
-                        <Label Text="{Binding FeedbackTitle}"
+                            <Label Text="{Binding FeedbackTitle}"
                                FontSize="18"
                                FontAttributes="Bold"
                                TextColor="{Binding FeedbackColor}"
                                VerticalOptions="Center"/>
 
-                    </HorizontalStackLayout>
+                        </HorizontalStackLayout>
 
-                    <!-- Correct answer -->
+                        <!-- Correct answer -->
 
-                    <VerticalStackLayout
+                        <VerticalStackLayout
                         IsVisible="{Binding ShowCorrectAnswer}"
                         Spacing="4">
 
-                        <Label Text="Poprawna odpowiedź:"
+                            <Label Text="Poprawna odpowiedź:"
                                FontSize="14"
                                TextColor="#243349"/>
 
-                        <Label Text="{Binding CorrectAnswer}"
+                            <Label Text="{Binding CorrectAnswer}"
                                FontSize="18"
                                FontAttributes="Bold"
                                TextColor="{Binding CorrectColor}"/>
 
-                    </VerticalStackLayout>
+                        </VerticalStackLayout>
 
-                    <!-- Explanation -->
+                        <!-- Explanation -->
 
-                    <Label Text="{Binding Explanation}"
+                        <Label Text="{Binding Explanation}"
                            FontSize="14"
                            TextColor="#243349"/>
 
-                </VerticalStackLayout>
+                    </VerticalStackLayout>
 
-            </Border>
+                </Border>
 
-            <!-- Check answer -->
+                <!-- Check answer -->
 
-            <Button Text="Check answer"
+                <Button Text="Check answer"
                     Style="{StaticResource ActionButtonStyle}"
                     BackgroundColor="{Binding AccentColor}"
                     Command="{Binding CheckAnswerCommand}"
                     IsVisible="{Binding CanEditAnswer}">
 
-                <Button.Triggers>
+                    <Button.Triggers>
 
-                    <Trigger TargetType="Button"
+                        <Trigger TargetType="Button"
                              Property="IsEnabled"
                              Value="False">
-                        <Setter Property="BackgroundColor"
+                            <Setter Property="BackgroundColor"
                                 Value="#CBD5E1"/>
-                    </Trigger>
+                        </Trigger>
 
-                </Button.Triggers>
+                    </Button.Triggers>
 
-            </Button>
+                </Button>
 
-            <!-- Next question / Show results -->
+                <!-- Waiting for the next batch -->
 
-            <Button Text="{Binding NextButtonText}"
+                <Label IsVisible="{Binding IsWaitingForNextQuestion}"
+                   Text="Please wait. The next exercises are being generated."
+                   FontSize="14"
+                   TextColor="#64748B"
+                   HorizontalTextAlignment="Center"/>
+
+                <!-- Next question / Show results -->
+
+                <Button Text="{Binding NextButtonText}"
                     Style="{StaticResource ActionButtonStyle}"
                     BackgroundColor="{Binding AccentColor}"
                     Command="{Binding NextQuestionCommand}"
-                    IsVisible="{Binding IsAnswerChecked}"/>
+                    IsVisible="{Binding IsAnswerChecked}">
+                    <Button.Triggers>
+                        <Trigger TargetType="Button"
+                             Property="IsEnabled"
+                             Value="False">
+                            <Setter Property="BackgroundColor" Value="#CBD5E1"/>
+                        </Trigger>
+                    </Button.Triggers>
+                </Button>
 
             </VerticalStackLayout>
 

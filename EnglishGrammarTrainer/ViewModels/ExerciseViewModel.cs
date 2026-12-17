@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using EnglishGrammarTrainer.Models;
 using EnglishGrammarTrainer.Services;
 using EnglishGrammarTrainer.Views;
+using Microsoft.Maui.ApplicationModel;
 using System.Collections.ObjectModel;
 
 namespace EnglishGrammarTrainer.ViewModels;
@@ -12,14 +13,28 @@ public partial class ExerciseViewModel
 {
     private readonly ExerciseSessionService _sessionService;
 
+    private CancellationTokenSource? _sessionCts;
+    private ExerciseSettings? _sessionSettings;
+    private bool _isSubscribed;
+    private bool _isLeaving;
+
     [ObservableProperty]
     private bool isLoading;
 
     [ObservableProperty]
     private string errorMessage = string.Empty;
 
-    public bool HasError =>
-        !string.IsNullOrWhiteSpace(ErrorMessage);
+    [ObservableProperty]
+    private bool isGeneratingQuestions;
+
+    [ObservableProperty]
+    private int generatedQuestions;
+
+    [ObservableProperty]
+    private string generationError = string.Empty;
+
+    [ObservableProperty]
+    private bool isNextQuestionAvailable;
 
     [ObservableProperty]
     private GrammarTense selectedTense;
@@ -68,6 +83,26 @@ public partial class ExerciseViewModel
     {
         _sessionService = sessionService;
     }
+
+    // GENERATION STATE
+
+    public bool HasError =>
+        !string.IsNullOrWhiteSpace(ErrorMessage);
+
+    public bool HasGenerationError =>
+        !string.IsNullOrWhiteSpace(GenerationError);
+
+    public bool IsWaitingForNextQuestion =>
+        !IsLoading &&
+        IsAnswerChecked &&
+        !IsLastQuestion &&
+        !IsNextQuestionAvailable &&
+        IsGeneratingQuestions;
+
+    public string GenerationStatus =>
+        $"Generated questions: {GeneratedQuestions}/{TotalQuestions}";
+
+    // APPEARANCE
 
     public string TenseTitle => SelectedTense switch
     {
@@ -136,7 +171,11 @@ public partial class ExerciseViewModel
     public bool IsTextAnswer =>
         CurrentQuestion is not null && !IsMultipleChoice;
 
-    public bool CanEditAnswer => !IsAnswerChecked;
+    public bool CanEditAnswer =>
+        !_isLeaving &&
+        !IsLoading &&
+        CurrentQuestion is not null &&
+        !IsAnswerChecked;
 
     public bool ShowCorrectAnswer =>
         IsAnswerChecked && !IsCorrect;
@@ -153,10 +192,16 @@ public partial class ExerciseViewModel
             : IncorrectBackgroundColor;
 
     public string NextButtonText =>
-        IsLastQuestion ? "Show results" : "Next question";
+        IsLastQuestion
+            ? "Show results"
+            : IsWaitingForNextQuestion
+                ? "Generating next questions..."
+                : "Next question";
+
+    // NAVIGATION
 
     public async void ApplyQueryAttributes(
-    IDictionary<string, object> query)
+        IDictionary<string, object> query)
     {
         if (query.TryGetValue("Settings", out var value)
             && value is ExerciseSettings settings)
@@ -165,51 +210,156 @@ public partial class ExerciseViewModel
         }
     }
 
+    // SESSION INITIALIZATION
+
     private async Task StartSessionAsync(
-    ExerciseSettings settings)
+        ExerciseSettings settings)
     {
-        if (IsLoading)
+        if (IsLoading || _isLeaving)
             return;
 
+        _sessionSettings = new ExerciseSettings
+        {
+            Tense = settings.Tense,
+            Type = settings.Type,
+            QuestionCount = settings.QuestionCount
+        };
+
+        _sessionCts?.Cancel();
+        _sessionCts?.Dispose();
+
+        var cts = new CancellationTokenSource();
+        _sessionCts = cts;
+
+        SubscribeToGenerationEvents();
+
         IsLoading = true;
-        ErrorMessage = string.Empty;
 
         try
         {
+            ErrorMessage = string.Empty;
+            GenerationError = string.Empty;
+
             SelectedTense = settings.Tense;
 
-            TotalQuestions = 0;
+            TotalQuestions = settings.QuestionCount;
+            GeneratedQuestions = 0;
             CorrectAnswers = 0;
             Progress = 0;
-            SessionResult = null;
 
+            SessionResult = null;
             CurrentQuestion = null;
             CurrentQuestionNumber = 0;
+
             UserAnswer = string.Empty;
+            CorrectAnswer = string.Empty;
+            Explanation = string.Empty;
+
             Options.Clear();
 
             IsAnswerChecked = false;
             IsCorrect = false;
             IsLastQuestion = false;
 
-            await _sessionService.StartSessionAsync(settings);
+            IsNextQuestionAvailable = false;
+            IsGeneratingQuestions = false;
+
+            await _sessionService.StartSessionAsync(
+                _sessionSettings,
+                cts.Token);
+
+            cts.Token.ThrowIfCancellationRequested();
+
+            if (_isLeaving)
+                return;
 
             TotalQuestions = _sessionService.TotalQuestions;
 
             LoadCurrentQuestion();
+            RefreshGenerationState();
+        }
+        catch (OperationCanceledException)
+            when (cts.IsCancellationRequested)
+        {
+            // Session cancelled.
         }
         catch (Exception ex)
         {
-            ErrorMessage = ex.Message;
+            System.Diagnostics.Debug.WriteLine(ex);
+
+            if (!_isLeaving)
+            {
+                ErrorMessage =
+                    "Unable to generate questions. " +
+                    "Please try again.";
+            }
         }
         finally
         {
             IsLoading = false;
 
-            CheckAnswerCommand.NotifyCanExecuteChanged();
-            NextQuestionCommand.NotifyCanExecuteChanged();
+            if (!_isLeaving)
+                RefreshGenerationState();
+
+            RefreshCommands();
         }
     }
+
+    // GENERATION EVENTS
+
+    private void SubscribeToGenerationEvents()
+    {
+        if (_isSubscribed)
+            return;
+
+        _sessionService.GenerationStateChanged +=
+            OnGenerationStateChanged;
+
+        _isSubscribed = true;
+    }
+
+    private void UnsubscribeFromGenerationEvents()
+    {
+        if (!_isSubscribed)
+            return;
+
+        _sessionService.GenerationStateChanged -=
+            OnGenerationStateChanged;
+
+        _isSubscribed = false;
+    }
+
+    private void OnGenerationStateChanged(
+        object? sender,
+        EventArgs e)
+    {
+        MainThread.BeginInvokeOnMainThread(() =>
+        {
+            if (!_isSubscribed || _isLeaving)
+                return;
+
+            RefreshGenerationState();
+        });
+    }
+
+    private void RefreshGenerationState()
+    {
+        GeneratedQuestions =
+            _sessionService.GeneratedQuestions;
+
+        IsGeneratingQuestions =
+            _sessionService.IsGeneratingQuestions;
+
+        GenerationError =
+            _sessionService.GenerationError ?? string.Empty;
+
+        IsNextQuestionAvailable =
+            _sessionService.IsNextQuestionAvailable;
+
+        RefreshCommands();
+    }
+
+    // LOAD QUESTION
 
     private void LoadCurrentQuestion()
     {
@@ -231,7 +381,7 @@ public partial class ExerciseViewModel
         IsAnswerChecked = false;
 
         UpdateProgress();
-        NextQuestionCommand.NotifyCanExecuteChanged();
+        RefreshGenerationState();
     }
 
     private void UpdateProgress()
@@ -242,16 +392,21 @@ public partial class ExerciseViewModel
                 / TotalQuestions;
     }
 
+    // SELECT ANSWER
+
     [RelayCommand]
     private void SelectAnswer(string answer)
     {
-        if (!IsAnswerChecked)
+        if (CanEditAnswer)
             UserAnswer = answer;
     }
 
+    // CHECK ANSWER
+
     private bool CanCheckAnswer()
     {
-        return !IsLoading
+        return !_isLeaving
+            && !IsLoading
             && !HasError
             && _sessionService.IsSessionActive
             && CurrentQuestion is not null
@@ -262,6 +417,9 @@ public partial class ExerciseViewModel
     [RelayCommand(CanExecute = nameof(CanCheckAnswer))]
     private void CheckAnswer()
     {
+        if (!CanCheckAnswer())
+            return;
+
         var answer =
             _sessionService.SubmitAnswer(UserAnswer);
 
@@ -278,38 +436,165 @@ public partial class ExerciseViewModel
         IsAnswerChecked = true;
 
         UpdateProgress();
+        RefreshGenerationState();
     }
+
+    // NEXT QUESTION
 
     private bool CanMoveNext()
     {
-        return !IsLoading
-            && !HasError
-            && IsAnswerChecked
-            && (_sessionService.IsSessionActive
-                || SessionResult is not null);
+        if (_isLeaving ||
+            IsLoading ||
+            HasError ||
+            !IsAnswerChecked)
+        {
+            return false;
+        }
+
+        if (IsLastQuestion)
+        {
+            return _sessionService.IsSessionActive
+                || SessionResult is not null;
+        }
+
+        return _sessionService.IsSessionActive
+            && IsNextQuestionAvailable;
     }
 
     [RelayCommand(CanExecute = nameof(CanMoveNext))]
     private async Task NextQuestionAsync()
     {
+        if (!CanMoveNext())
+            return;
+
         if (IsLastQuestion)
         {
             SessionResult ??=
                 _sessionService.CompleteSession();
 
-            await Shell.Current.GoToAsync(
-                nameof(ExerciseResultPage),
-                new ShellNavigationQueryParameters
-                {
-                    ["Result"] = SessionResult
-                });
+            try
+            {
+                await Shell.Current.GoToAsync(
+                    nameof(ExerciseResultPage),
+                    new ShellNavigationQueryParameters
+                    {
+                        ["Result"] = SessionResult
+                    });
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine(ex);
+
+                await Shell.Current.DisplayAlert(
+                    "Navigation error",
+                    "Unable to open the results page.",
+                    "OK");
+            }
 
             return;
         }
 
         if (_sessionService.MoveToNextQuestion())
+        {
             LoadCurrentQuestion();
+        }
+        else
+        {
+            RefreshGenerationState();
+        }
     }
+
+    // RETRY GENERATION
+
+    private bool CanRetryGeneration()
+    {
+        if (_isLeaving || IsLoading)
+            return false;
+
+        if (HasError && _sessionSettings is not null)
+            return true;
+
+        return _sessionService.IsSessionActive
+            && !IsGeneratingQuestions
+            && HasGenerationError
+            && GeneratedQuestions < TotalQuestions;
+    }
+
+    [RelayCommand(CanExecute = nameof(CanRetryGeneration))]
+    private async Task RetryGenerationAsync()
+    {
+        if (!CanRetryGeneration())
+            return;
+
+        if (HasError && _sessionSettings is not null)
+        {
+            await StartSessionAsync(_sessionSettings);
+            return;
+        }
+
+        _sessionService.RetryGeneration();
+
+        RefreshGenerationState();
+    }
+
+    // CANCEL SESSION
+
+    public async Task CancelSessionAsync()
+    {
+        if (_isLeaving)
+            return;
+
+        _isLeaving = true;
+
+        RefreshCommands();
+
+        UnsubscribeFromGenerationEvents();
+
+        var cts = _sessionCts;
+
+        try
+        {
+            cts?.Cancel();
+
+            await _sessionService.CancelSessionAsync();
+        }
+        finally
+        {
+            cts?.Dispose();
+            _sessionCts = null;
+
+            IsLoading = false;
+            IsGeneratingQuestions = false;
+            IsNextQuestionAvailable = false;
+
+            GenerationError = string.Empty;
+
+            _isLeaving = false;
+
+            RefreshCommands();
+        }
+    }
+
+    // COMMAND STATE
+
+    private void RefreshCommands()
+    {
+        CheckAnswerCommand.NotifyCanExecuteChanged();
+        NextQuestionCommand.NotifyCanExecuteChanged();
+        RetryGenerationCommand.NotifyCanExecuteChanged();
+
+        OnPropertyChanged(nameof(CanEditAnswer));
+    }
+
+    private void RefreshWaitingState()
+    {
+        OnPropertyChanged(nameof(IsWaitingForNextQuestion));
+        OnPropertyChanged(nameof(NextButtonText));
+
+        RefreshCommands();
+    }
+
+    // PROPERTY CHANGES
 
     partial void OnSelectedTenseChanged(GrammarTense value)
     {
@@ -329,7 +614,7 @@ public partial class ExerciseViewModel
         OnPropertyChanged(nameof(IsMultipleChoice));
         OnPropertyChanged(nameof(IsTextAnswer));
 
-        CheckAnswerCommand.NotifyCanExecuteChanged();
+        RefreshCommands();
     }
 
     partial void OnUserAnswerChanged(string value)
@@ -342,8 +627,7 @@ public partial class ExerciseViewModel
         OnPropertyChanged(nameof(CanEditAnswer));
         OnPropertyChanged(nameof(ShowCorrectAnswer));
 
-        CheckAnswerCommand.NotifyCanExecuteChanged();
-        NextQuestionCommand.NotifyCanExecuteChanged();
+        RefreshWaitingState();
     }
 
     partial void OnIsCorrectChanged(bool value)
@@ -356,17 +640,47 @@ public partial class ExerciseViewModel
 
     partial void OnIsLastQuestionChanged(bool value)
     {
-        OnPropertyChanged(nameof(NextButtonText));
+        RefreshWaitingState();
     }
 
     partial void OnIsLoadingChanged(bool value)
     {
-        CheckAnswerCommand.NotifyCanExecuteChanged();
-        NextQuestionCommand.NotifyCanExecuteChanged();
+        RefreshWaitingState();
     }
 
     partial void OnErrorMessageChanged(string value)
     {
         OnPropertyChanged(nameof(HasError));
+
+        RefreshCommands();
+    }
+
+    partial void OnGenerationErrorChanged(string value)
+    {
+        OnPropertyChanged(nameof(HasGenerationError));
+
+        RefreshCommands();
+    }
+
+    partial void OnIsGeneratingQuestionsChanged(bool value)
+    {
+        RefreshWaitingState();
+    }
+
+    partial void OnIsNextQuestionAvailableChanged(bool value)
+    {
+        RefreshWaitingState();
+    }
+
+    partial void OnGeneratedQuestionsChanged(int value)
+    {
+        OnPropertyChanged(nameof(GenerationStatus));
+
+        RefreshCommands();
+    }
+
+    partial void OnTotalQuestionsChanged(int value)
+    {
+        OnPropertyChanged(nameof(GenerationStatus));
     }
 }

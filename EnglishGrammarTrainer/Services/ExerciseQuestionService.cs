@@ -50,6 +50,24 @@ public class ExerciseQuestionService
             settings);
     }
 
+    public const int BatchSize = 5;
+
+    public async Task<List<ExerciseQuestion>> GetQuestionBatchAsync(
+        ExerciseSettings settings,
+        CancellationToken cancellationToken = default)
+    {
+        var batchSettings = new ExerciseSettings
+        {
+            Tense = settings.Tense,
+            Type = settings.Type,
+            QuestionCount = BatchSize
+        };
+
+        return await GetQuestionsAsync(
+            batchSettings,
+            cancellationToken);
+    }
+
     public List<ExerciseQuestion> GetQuestions(
         ExerciseSettings settings)
     {

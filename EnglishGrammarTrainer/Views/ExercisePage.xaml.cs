@@ -6,7 +6,11 @@ namespace EnglishGrammarTrainer.Views;
 public partial class ExercisePage : ContentPage
 {
     private readonly ExerciseViewModel _viewModel;
+
     private RadioButton? _selectedRadioButton;
+
+    private bool _isSubscribed;
+    private bool _isCancelling;
 
     public ExercisePage(ExerciseViewModel viewModel)
     {
@@ -20,14 +24,44 @@ public partial class ExercisePage : ContentPage
     {
         base.OnAppearing();
 
-        _viewModel.PropertyChanged += OnViewModelPropertyChanged;
+        if (!_isSubscribed)
+        {
+            _viewModel.PropertyChanged +=
+                OnViewModelPropertyChanged;
+
+            _isSubscribed = true;
+        }
     }
 
-    protected override void OnDisappearing()
+    protected override async void OnDisappearing()
     {
-        _viewModel.PropertyChanged -= OnViewModelPropertyChanged;
+        if (_isSubscribed)
+        {
+            _viewModel.PropertyChanged -=
+                OnViewModelPropertyChanged;
+
+            _isSubscribed = false;
+        }
 
         base.OnDisappearing();
+
+        if (_isCancelling)
+            return;
+
+        _isCancelling = true;
+
+        try
+        {
+            await _viewModel.CancelSessionAsync();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine(ex);
+        }
+        finally
+        {
+            _isCancelling = false;
+        }
     }
 
     private void OnViewModelPropertyChanged(
@@ -57,7 +91,7 @@ public partial class ExercisePage : ContentPage
         if (!e.Value ||
             sender is not RadioButton radioButton ||
             radioButton.Value is not string answer ||
-            _viewModel.IsAnswerChecked)
+            !_viewModel.CanEditAnswer)
         {
             return;
         }
@@ -70,6 +104,9 @@ public partial class ExercisePage : ContentPage
 
         _selectedRadioButton = radioButton;
 
-        _viewModel.SelectAnswerCommand.Execute(answer);
+        if (_viewModel.SelectAnswerCommand.CanExecute(answer))
+        {
+            _viewModel.SelectAnswerCommand.Execute(answer);
+        }
     }
 }
